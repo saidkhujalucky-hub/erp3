@@ -7,7 +7,7 @@ import type { Category, Expense } from "@/data";
 import { categories } from "@/data";
 
 type View = "dashboard" | "list" | "add" | "detail" | "edit";
-type Result = { data: Expense[]; total: number; page: number; totalPages: number; limit: number };
+type Result = { data: Expense[]; total: number; totalAmount: number; page: number; totalPages: number; limit: number };
 
 const money = (n: number) => new Intl.NumberFormat("uz-UZ").format(n) + " so'm";
 const dateText = (s: string) => new Date(s + "T00:00:00").toLocaleDateString("uz-UZ", { day: "2-digit", month: "short", year: "numeric" });
@@ -57,7 +57,7 @@ function ExpenseForm({ id, edit = false }: { id?: string; edit?: boolean }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => { if (!edit || !id) return; fetch(`/api/expenses/${id}`).then(async r => { if (!r.ok) throw new Error("Xarajat topilmadi"); return r.json(); }).then((e: Expense) => setForm({ title: e.title, amount: String(e.amount), category: e.category, date: e.date, note: e.note || "" })).catch(e => setError(e.message)).finally(() => setLoading(false)); }, [edit, id]);
-  const set = (key: string, value: string) => setForm(old => ({ ...old, [key]: value }));
+  const set = (key: string, value: string) => setForm(old => ({ ...old, [key]: value } as typeof old));
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setError("");
     if (!form.title.trim() || Number(form.amount) <= 0 || !form.date) { setError("Barcha majburiy maydonlarni to'g'ri to'ldiring."); return; }
@@ -85,7 +85,7 @@ function ExpenseForm({ id, edit = false }: { id?: string; edit?: boolean }) {
 export default function ExpenseApp({ view, id }: { view: View; id?: string }) {
   const router = useRouter();
   const [items, setItems] = useState<Expense[]>([]);
-  const [result, setResult] = useState<Result>({ data: [], total: 0, page: 1, totalPages: 1, limit: 5 });
+  const [result, setResult] = useState<Result>({ data: [], total: 0, totalAmount: 0, page: 1, totalPages: 1, limit: 5 });
   const [expense, setExpense] = useState<Expense | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -129,9 +129,9 @@ export default function ExpenseApp({ view, id }: { view: View; id?: string }) {
     {(view === "dashboard" || view === "list") && <>
       {view === "dashboard" && <>
         <div className="stats">
-          <div className="card"><div className="stat-head"><span>Jami xarajatlar</span><span className="stat-icon" style={{ background: "#f0efff", color: "#675cf6" }}>↗</span></div><div className="stat-value">{money(result.total ? allTotal : 0)}</div><div className="sub">Ko'rsatilayotgan 5 ta yozuv</div></div>
+          <div className="card"><div className="stat-head"><span>Jami xarajatlar</span><span className="stat-icon" style={{ background: "#f0efff", color: "#675cf6" }}>↗</span></div><div className="stat-value">{money(result.totalAmount)}</div><div className="sub">Ko'rsatilayotgan 5 ta yozuv</div></div>
           <div className="card"><div className="stat-head"><span>Xarajatlar soni</span><span className="stat-icon" style={{ background: "#eafaf4", color: "#20b486" }}>▤</span></div><div className="stat-value">{result.total} ta</div><div className="sub">Barcha yozuvlar</div></div>
-          <div className="card"><div className="stat-head"><span>O'rtacha xarajat</span><span className="stat-icon" style={{ background: "#fff5e8", color: "#e69b42" }}>◉</span></div><div className="stat-value">{money(result.total ? Math.round(allTotal / items.length) : 0)}</div><div className="sub">Joriy natijalar bo'yicha</div></div>
+          <div className="card"><div className="stat-head"><span>O'rtacha xarajat</span><span className="stat-icon" style={{ background: "#fff5e8", color: "#e69b42" }}>◉</span></div><div className="stat-value">{money(result.total ? Math.round(result.totalAmount / result.total) : 0)}</div><div className="sub">Joriy natijalar bo'yicha</div></div>
           <div className="card"><div className="stat-head"><span>Kategoriyalar</span><span className="stat-icon" style={{ background: "#eaf8fc", color: "#4ca6c8" }}>▦</span></div><div className="stat-value">{Object.keys(counts).length} ta</div><div className="sub">Faol kategoriyalar</div></div>
         </div>
         <div className="columns">
