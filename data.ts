@@ -1,11 +1,114 @@
-export type Category="Ta'lim"|"Oziq-ovqat"|"Sog'liq"|"Kommunal"|"Transport"|"Ko'ngilochar"|"Boshqa";
-export type Expense={id:string;title:string;amount:number;category:Category;date:string;note?:string};
-export const categories:Category[]=["Ta'lim","Oziq-ovqat","Sog'liq","Kommunal","Transport","Ko'ngilochar","Boshqa"];
-const rows:Array<Omit<Expense,"id">>=[
-["Kurs uchun oylik to'lov",1200000,"Ta'lim","2026-12-02"],["Supermarket xaridi",485000,"Oziq-ovqat","2026-12-01"],["Internet to'lovi",89000,"Kommunal","2026-11-30"],["Taksi",42000,"Transport","2026-11-29"],["Dorixona",156000,"Sog'liq","2026-11-28"],["Kinoteatr",75000,"Ko'ngilochar","2026-11-27"],["Ingliz tili kitobi",135000,"Ta'lim","2026-11-26"],["Oziq-ovqat",210000,"Oziq-ovqat","2026-11-25"],["Elektr energiyasi",112000,"Kommunal","2026-11-24"],["Avtobus kartasi",50000,"Transport","2026-11-23"],["Shifokor qabuli",180000,"Sog'liq","2026-11-22"],["Kafe",96000,"Oziq-ovqat","2026-11-21"],["Online kurs",320000,"Ta'lim","2026-11-20"],["Mobil aloqa",55000,"Kommunal","2026-11-19"],["Futbol",65000,"Ko'ngilochar","2026-11-18"],["Kiyim",390000,"Boshqa","2026-11-17"],["Tushlik",68000,"Oziq-ovqat","2026-11-16"],["Metro",18000,"Transport","2026-11-15"],["Vitaminlar",92000,"Sog'liq","2026-11-14"],["Matematika darsligi",145000,"Ta'lim","2026-11-13"],["Gaz to'lovi",76000,"Kommunal","2026-11-11"],["Sovg'a",190000,"Boshqa","2026-11-10"],["Taksi",51000,"Transport","2026-11-09"],["Meva-sabzavot",118000,"Oziq-ovqat","2026-11-08"],["Sport zal",220000,"Sog'liq","2026-11-07"],["Dasturlash kitobi",175000,"Ta'lim","2026-11-06"],["Uy-ro'zg'or buyumlari",205000,"Boshqa","2026-11-05"],["Elektr energiyasi",98000,"Kommunal","2026-11-04"],["Avtobus",12000,"Transport","2026-11-03"],["Kofe",32000,"Oziq-ovqat","2026-11-02"],["Muzey",35000,"Ko'ngilochar","2026-11-01"],["Kurs to'lovi",280000,"Ta'lim","2026-10-30"],["Suv to'lovi",28000,"Kommunal","2026-10-29"],["Tibbiy tekshiruv",165000,"Sog'liq","2026-10-28"],["Kafe",85000,"Oziq-ovqat","2026-10-27"],["Yo'l kira",22000,"Transport","2026-10-26"]
-].map(([title,amount,category,date])=>({title:String(title),amount:Number(amount),category:category as Category,date:String(date)}));
-export const expenses:Expense[]=rows.map((e,i)=>({...e,id:String(i+1)}));let nextId=expenses.length+1;
-export const getExpenses=()=>expenses;export const getExpense=(id:string)=>expenses.find(e=>e.id===id);
-export function addExpense(e:Omit<Expense,"id">){const item={...e,id:String(nextId++)};expenses.unshift(item);return item}
-export function updateExpense(id:string,e:Partial<Omit<Expense,"id">>){const i=expenses.findIndex(x=>x.id===id);if(i<0)return;expenses[i]={...expenses[i],...e};return expenses[i]}
-export function deleteExpense(id:string){const i=expenses.findIndex(x=>x.id===id);if(i<0)return false;expenses.splice(i,1);return true}
+export type Category =
+  | "Ta'lim"
+  | "Oziq-ovqat"
+  | "Sog'liq"
+  | "Kommunal"
+  | "Transport"
+  | "Ko'ngilochar"
+  | "Boshqa";
+
+export type Expense = {
+  id: string;
+  title: string;
+  amount: number;
+  category: Category;
+  date: string;
+  note?: string;
+};
+
+export const categories: Category[] = [
+  "Ta'lim",
+  "Oziq-ovqat",
+  "Sog'liq",
+  "Kommunal",
+  "Transport",
+  "Ko'ngilochar",
+  "Boshqa",
+];
+
+const rows: Omit<Expense, "id">[] = [
+  { title: "Kurs uchun oylik to'lov", amount: 1200000, category: "Ta'lim", date: "2026-12-02" },
+  { title: "Supermarket xaridi", amount: 485000, category: "Oziq-ovqat", date: "2026-12-01" },
+  { title: "Internet to'lovi", amount: 89000, category: "Kommunal", date: "2026-11-30" },
+  { title: "Taksi", amount: 42000, category: "Transport", date: "2026-11-29" },
+  { title: "Dorixona", amount: 156000, category: "Sog'liq", date: "2026-11-28" },
+  { title: "Kinoteatr", amount: 75000, category: "Ko'ngilochar", date: "2026-11-27" },
+  { title: "Ingliz tili kitobi", amount: 135000, category: "Ta'lim", date: "2026-11-26" },
+  { title: "Oziq-ovqat", amount: 210000, category: "Oziq-ovqat", date: "2026-11-25" },
+  { title: "Elektr energiyasi", amount: 112000, category: "Kommunal", date: "2026-11-24" },
+  { title: "Avtobus kartasi", amount: 50000, category: "Transport", date: "2026-11-23" },
+  { title: "Shifokor qabuli", amount: 180000, category: "Sog'liq", date: "2026-11-22" },
+  { title: "Kafe", amount: 96000, category: "Oziq-ovqat", date: "2026-11-21" },
+  { title: "Online kurs", amount: 320000, category: "Ta'lim", date: "2026-11-20" },
+  { title: "Mobil aloqa", amount: 55000, category: "Kommunal", date: "2026-11-19" },
+  { title: "Futbol", amount: 65000, category: "Ko'ngilochar", date: "2026-11-18" },
+  { title: "Kiyim", amount: 390000, category: "Boshqa", date: "2026-11-17" },
+  { title: "Tushlik", amount: 68000, category: "Oziq-ovqat", date: "2026-11-16" },
+  { title: "Metro", amount: 18000, category: "Transport", date: "2026-11-15" },
+  { title: "Vitaminlar", amount: 92000, category: "Sog'liq", date: "2026-11-14" },
+  { title: "Matematika darsligi", amount: 145000, category: "Ta'lim", date: "2026-11-13" },
+  { title: "Gaz to'lovi", amount: 76000, category: "Kommunal", date: "2026-11-11" },
+  { title: "Sovg'a", amount: 190000, category: "Boshqa", date: "2026-11-10" },
+  { title: "Taksi", amount: 51000, category: "Transport", date: "2026-11-09" },
+  { title: "Meva-sabzavot", amount: 118000, category: "Oziq-ovqat", date: "2026-11-08" },
+  { title: "Sport zal", amount: 220000, category: "Sog'liq", date: "2026-11-07" },
+  { title: "Dasturlash kitobi", amount: 175000, category: "Ta'lim", date: "2026-11-06" },
+  { title: "Uy-ro'zg'or buyumlari", amount: 205000, category: "Boshqa", date: "2026-11-05" },
+  { title: "Elektr energiyasi", amount: 98000, category: "Kommunal", date: "2026-11-04" },
+  { title: "Avtobus", amount: 12000, category: "Transport", date: "2026-11-03" },
+  { title: "Kofe", amount: 32000, category: "Oziq-ovqat", date: "2026-11-02" },
+  { title: "Muzey", amount: 35000, category: "Ko'ngilochar", date: "2026-11-01" },
+  { title: "Kurs to'lovi", amount: 280000, category: "Ta'lim", date: "2026-10-30" },
+  { title: "Suv to'lovi", amount: 28000, category: "Kommunal", date: "2026-10-29" },
+  { title: "Tibbiy tekshiruv", amount: 165000, category: "Sog'liq", date: "2026-10-28" },
+  { title: "Kafe", amount: 85000, category: "Oziq-ovqat", date: "2026-10-27" },
+  { title: "Yo'l kira", amount: 22000, category: "Transport", date: "2026-10-26" },
+];
+
+export const expenses: Expense[] = rows.map((expense, index) => ({
+  ...expense,
+  id: String(index + 1),
+}));
+
+let nextId = expenses.length + 1;
+
+export function getExpenses() {
+  return expenses;
+}
+
+export function getExpense(id: string) {
+  return expenses.find((expense) => expense.id === id);
+}
+
+export function addExpense(expense: Omit<Expense, "id">) {
+  const newExpense = { ...expense, id: String(nextId++) };
+  expenses.unshift(newExpense);
+  return newExpense;
+}
+
+export function updateExpense(
+  id: string,
+  changes: Partial<Omit<Expense, "id">>
+) {
+  const index = expenses.findIndex((expense) => expense.id === id);
+
+  if (index === -1) {
+    return undefined;
+  }
+
+  expenses[index] = { ...expenses[index], ...changes };
+
+  return expenses[index];
+}
+
+export function deleteExpense(id: string) {
+  const index = expenses.findIndex((expense) => expense.id === id);
+
+  if (index === -1) {
+    return false;
+  }
+
+  expenses.splice(index, 1);
+
+  return true;
+}
