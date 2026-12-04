@@ -2,6 +2,10 @@
 
 Next.js 15, React 19 va TypeScript asosidagi xarajatlarni boshqarish ilovasi.
 
+## Tekshiruv
+
+Har bir push va pull request uchun GitHub Actions `npm run build` orqali production yig'ilishini tekshiradi.
+
 ## Ishga tushirish
 
 ```bash
