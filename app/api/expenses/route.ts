@@ -10,8 +10,10 @@ export async function GET(request: NextRequest) {
   const minAmount = params.get("minAmount");
   const maxAmount = params.get("maxAmount");
   const sort = params.get("sort") || "date-desc";
-  const page = Math.max(1, Number(params.get("page") || 1));
-  const limit = Math.max(1, Math.min(100, Number(params.get("limit") || 5)));
+  const requestedPage = Number(params.get("page") || 1);
+  const requestedLimit = Number(params.get("limit") || 5);
+  const page = Number.isFinite(requestedPage) ? Math.max(1, Math.floor(requestedPage)) : 1;
+  const limit = Number.isFinite(requestedLimit) ? Math.max(1, Math.min(100, Math.floor(requestedLimit))) : 5;
 
   let expenses = getExpenses().filter((expense) => {
     const matchesSearch = !search || expense.title.toLowerCase().includes(search);
@@ -34,12 +36,17 @@ export async function GET(request: NextRequest) {
 
   const total = expenses.length;
   const totalAmount = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+  const categoryTotals = expenses.reduce<Record<string, number>>((totals, expense) => {
+    totals[expense.category] = (totals[expense.category] || 0) + expense.amount;
+    return totals;
+  }, {});
   const start = (page - 1) * limit;
 
   return NextResponse.json({
     data: expenses.slice(start, start + limit),
     total,
     totalAmount,
+    categoryTotals,
     page,
     totalPages: Math.max(1, Math.ceil(total / limit)),
     limit,
