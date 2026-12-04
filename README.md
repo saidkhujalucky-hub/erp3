@@ -1,14 +1,26 @@
-# Expense Manager
+# Hisobchi — Expense Manager
 
-Next.js App Router + TypeScript expense management application.
+Next.js 15, React 19 va TypeScript asosidagi xarajatlarni boshqarish ilovasi.
 
-## Getting started
+## Ishga tushirish
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Brauzerda http://localhost:3000 manzilini oching.
 
-The project uses an in-memory data store in `data.ts` as required by the practical exam. Data resets when the server restarts.
+## Imkoniyatlar
+
+- Xarajatlarni qo'shish, ko'rish, tahrirlash va o'chirish
+- Nomi bo'yicha qidirish
+- Kategoriya va summa oralig'i bo'yicha filtrlash
+- Sana yoki summa bo'yicha saralash
+- Har sahifada 5 ta yozuv bilan pagination
+- Dashboard statistikasi va kategoriyalar bo'yicha ko'rinish
+- Next.js App Router API: GET/POST /api/expenses va GET/PATCH/DELETE /api/expenses/[id]
+
+## Ma'lumotlar
+
+Imtihon talabi bo'yicha ma'lumotlar `data.ts` ichidagi vaqtinchalik massivda saqlanadi. Server qayta ishga tushganda yoki serverless instance almashganda ma'lumotlar tiklanishi mumkin; doimiy ma'lumotlar bazasi ishlatilmaydi.
