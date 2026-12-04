@@ -5,6 +5,7 @@ import {
   getExpense,
   updateExpense,
   type Category,
+  type Expense,
 } from "@/data";
 
 type Context = {
@@ -31,7 +32,7 @@ export async function PATCH(request: NextRequest, { params }: Context) {
 
   try {
     const body = await request.json();
-    const changes: Record<string, unknown> = {};
+    const changes: Partial<Omit<Expense, "id">> = {};
 
     if (body.title !== undefined) {
       const title = String(body.title).trim();
