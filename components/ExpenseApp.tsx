@@ -7,7 +7,7 @@ import type { Category, Expense } from "@/data";
 import { categories } from "@/data";
 
 type View = "dashboard" | "list" | "add" | "detail" | "edit";
-type Result = { data: Expense[]; total: number; totalAmount: number; page: number; totalPages: number; limit: number };
+type Result = { data: Expense[]; total: number; totalAmount: number; categoryTotals: Record<string, number>; page: number; totalPages: number; limit: number };
 
 const money = (n: number) => new Intl.NumberFormat("uz-UZ").format(n) + " so'm";
 const dateText = (s: string) => new Date(s + "T00:00:00").toLocaleDateString("uz-UZ", { day: "2-digit", month: "short", year: "numeric" });
@@ -35,7 +35,8 @@ function Sidebar({ view }: { view: View }) {
 }
 
 function Topbar() {
-  return <div className="top"><span>Juma, 4-dekabr, 2026</span><div style={{ display: "flex", alignItems: "center", gap: 10 }}><span><b>Shaxsiy kabinet</b></span><div className="avatar">S</div></div></div>;
+  const today = new Date().toLocaleDateString("uz-UZ", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return <div className="top"><span>{today}</span><div style={{ display: "flex", alignItems: "center", gap: 10 }}><span><b>Shaxsiy kabinet</b></span><div className="avatar">S</div></div></div>;
 }
 
 function ExpenseTable({ items, compact = false, onDelete }: { items: Expense[]; compact?: boolean; onDelete?: (id: string) => void }) {
@@ -85,7 +86,7 @@ function ExpenseForm({ id, edit = false }: { id?: string; edit?: boolean }) {
 export default function ExpenseApp({ view, id }: { view: View; id?: string }) {
   const router = useRouter();
   const [items, setItems] = useState<Expense[]>([]);
-  const [result, setResult] = useState<Result>({ data: [], total: 0, totalAmount: 0, page: 1, totalPages: 1, limit: 5 });
+  const [result, setResult] = useState<Result>({ data: [], total: 0, totalAmount: 0, categoryTotals: {}, page: 1, totalPages: 1, limit: 5 });
   const [expense, setExpense] = useState<Expense | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -100,7 +101,7 @@ export default function ExpenseApp({ view, id }: { view: View; id?: string }) {
     if (view !== "dashboard" && view !== "list") return;
     const params = new URLSearchParams({ search, category, minAmount, maxAmount, sort, page: String(page), limit: "5" });
     setLoading(true);
-    fetch(`/api/expenses?${params.toString()}`).then(r => r.json()).then((r: Result) => { setResult(r); setItems(r.data); }).catch(() => setItems([])).finally(() => setLoading(false));
+    fetch(`/api/expenses?${params.toString()}`).then(async r => { if (!r.ok) throw new Error("Ma'lumotlarni yuklab bo'lmadi"); return r.json(); }).then((r: Result) => { setResult(r); setItems(r.data); }).catch(() => { setItems([]); setResult(old => ({ ...old, data: [], total: 0, totalAmount: 0, categoryTotals: {} })); }).finally(() => setLoading(false));
   }, [view, search, category, minAmount, maxAmount, sort, page, refresh]);
 
   useEffect(() => {
@@ -108,8 +109,8 @@ export default function ExpenseApp({ view, id }: { view: View; id?: string }) {
     fetch(`/api/expenses/${id}`).then(async r => { if (!r.ok) throw new Error("not-found"); return r.json(); }).then(setExpense).catch(() => setExpense(null)).finally(() => setLoading(false));
   }, [view, id, refresh]);
 
-  const allTotal = useMemo(() => items.reduce((s, e) => s + e.amount, 0), [items]);
-  const counts = useMemo(() => { const map: Record<string, number> = {}; items.forEach(e => map[e.category] = (map[e.category] || 0) + e.amount); return map; }, [items]);
+  const allTotal = result.totalAmount;
+  const counts = result.categoryTotals;
   const maxCat = Math.max(1, ...Object.values(counts));
   const chartValues = useMemo(() => { const byDate: Record<string, number> = {}; items.forEach(e => byDate[e.date] = (byDate[e.date] || 0) + e.amount); return Object.entries(byDate).sort(([a], [b]) => a.localeCompare(b)).slice(-7); }, [items]);
   const chartMax = Math.max(1, ...chartValues.map(x => x[1]));
@@ -129,7 +130,7 @@ export default function ExpenseApp({ view, id }: { view: View; id?: string }) {
     {(view === "dashboard" || view === "list") && <>
       {view === "dashboard" && <>
         <div className="stats">
-          <div className="card"><div className="stat-head"><span>Jami xarajatlar</span><span className="stat-icon" style={{ background: "#f0efff", color: "#675cf6" }}>↗</span></div><div className="stat-value">{money(result.totalAmount)}</div><div className="sub">Ko'rsatilayotgan 5 ta yozuv</div></div>
+          <div className="card"><div className="stat-head"><span>Jami xarajatlar</span><span className="stat-icon" style={{ background: "#f0efff", color: "#675cf6" }}>↗</span></div><div className="stat-value">{money(result.totalAmount)}</div><div className="sub">Barcha topilgan xarajatlar</div></div>
           <div className="card"><div className="stat-head"><span>Xarajatlar soni</span><span className="stat-icon" style={{ background: "#eafaf4", color: "#20b486" }}>▤</span></div><div className="stat-value">{result.total} ta</div><div className="sub">Barcha yozuvlar</div></div>
           <div className="card"><div className="stat-head"><span>O'rtacha xarajat</span><span className="stat-icon" style={{ background: "#fff5e8", color: "#e69b42" }}>◉</span></div><div className="stat-value">{money(result.total ? Math.round(result.totalAmount / result.total) : 0)}</div><div className="sub">Joriy natijalar bo'yicha</div></div>
           <div className="card"><div className="stat-head"><span>Kategoriyalar</span><span className="stat-icon" style={{ background: "#eaf8fc", color: "#4ca6c8" }}>▦</span></div><div className="stat-value">{Object.keys(counts).length} ta</div><div className="sub">Faol kategoriyalar</div></div>
